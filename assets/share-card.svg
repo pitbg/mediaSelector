@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#18191b"/><stop offset="1" stop-color="#303137"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f6ce94"/><stop offset="1" stop-color="#d89a4e"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g fill="none" stroke="#e7b46b" stroke-opacity=".16" stroke-width="2">
+    <circle cx="600" cy="315" r="290"/><circle cx="600" cy="315" r="320"/><circle cx="600" cy="315" r="350"/>
+  </g>
+  <g transform="translate(72 165) rotate(-13 110 150)" opacity=".8">
+    <rect x="0" y="0" width="216" height="304" rx="14" fill="#222326" stroke="#505157" stroke-width="2"/>
+    <rect x="15" y="15" width="186" height="210" rx="8" fill="#33343a"/>
+    <circle cx="108" cy="97" r="49" fill="#e7b46b" opacity=".65"/>
+    <path d="M15 225V183l51-49 38 29 40-48 57 62v48z" fill="#1b1c20"/>
+    <rect x="18" y="245" width="118" height="8" rx="4" fill="#aaa9ae"/><rect x="18" y="266" width="75" height="6" rx="3" fill="#62636b"/>
+  </g>
+  <g transform="translate(912 165) rotate(13 108 150)" opacity=".8">
+    <rect width="216" height="304" rx="14" fill="#222326" stroke="#505157" stroke-width="2"/>
+    <rect x="15" y="15" width="186" height="210" rx="8" fill="#383940"/>
+    <circle cx="108" cy="118" r="70" fill="none" stroke="#e7b46b" stroke-width="3" opacity=".6"/>
+    <circle cx="108" cy="118" r="48" fill="#202124"/>
+    <path d="M94 91l42 27-42 27z" fill="#e7b46b"/>
+    <rect x="18" y="245" width="118" height="8" rx="4" fill="#aaa9ae"/><rect x="18" y="266" width="75" height="6" rx="3" fill="#62636b"/>
+  </g>
+  <rect x="306" y="52" width="588" height="526" rx="26" fill="#202124" stroke="#494a50" stroke-width="2"/>
+  <rect x="547" y="94" width="106" height="106" rx="31" fill="url(#gold)"/>
+  <path d="M585 126a16 16 0 0 1 31 8c0 12-16 14-16 26" fill="none" stroke="#24201a" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="600" cy="177" r="5" fill="#24201a"/>
+  <g text-anchor="middle" font-family="DejaVu Sans,sans-serif">
+    <text x="600" y="292" font-size="90" font-weight="bold" letter-spacing="-5" fill="#f5f5f5">qué<tspan fill="#e7b46b">ver</tspan></text>
+    <text x="600" y="351" font-size="31" font-weight="bold" fill="#f5f5f5">Menos buscar, más ver.</text>
+    <text x="600" y="407" font-size="21" fill="#b3b4b8">Encuentra tu próxima película o serie</text>
+    <text x="600" y="437" font-size="21" fill="#b3b4b8">según lo que te apetezca hoy.</text>
+    <rect x="435" y="472" width="330" height="58" rx="12" fill="#e7b46b"/>
+    <text x="600" y="509" font-size="22" font-weight="bold" fill="#24201a">¿Qué vemos hoy?</text>
+  </g>
+</svg>

@@ -28,9 +28,23 @@ Menos buscar, más ver. Un selector **mobile first** para tu biblioteca de Sonar
 
 Variables: RADARR_URL, RADARR_API_KEY, SONARR_URL, SONARR_API_KEY, MEDIA_PORT (17382), CACHE_SECONDS (300), APP_USER y APP_PASSWORD (ambas opcionales, activan HTTP Basic). No expongas el servicio directamente a Internet; usa un proxy con HTTPS y autenticación si necesitas acceso remoto.
 
+## Compartir por WhatsApp y redes sociales
+
+Configura PUBLIC_URL en .env con el origen público real, por ejemplo https://quever.example.com (sin rutas). Si no lo configuras, se utiliza el host y protocolo de la petición directa; detrás de un proxy HTTPS debes configurarlo explícitamente.
+
+La imagen PNG de 1200 × 630 se genera automáticamente a partir de assets/share-card.svg al construir Docker, y se sirve en /share-card.png. La página principal incluye metadatos Open Graph y Twitter Cards renderizados en el HTML inicial.
+
+Si tienes APP_USER y APP_PASSWORD configurados, comparte https://TU-DOMINIO/share: esta página informativa y su imagen son públicas, pero el selector y /api/catalog siguen protegidos. No contiene títulos ni datos privados. Si tu proxy también aplica autenticación, permite el acceso anónimo únicamente a /share, /share.css, /share-card.png e /icon.svg para que funcione esa vista previa. No desactives la protección de la biblioteca.
+
+La URL compartida y la imagen deben ser accesibles para el cliente que genera la vista previa; no se garantiza con IP privadas, VPN, certificados no válidos o enlaces previamente cacheados. No hace falta publicar la biblioteca solo para conseguir una vista previa.
+
+Para desarrollo sin Docker, instala rsvg-convert y ejecuta:
+
+    rsvg-convert assets/share-card.svg -o public/share-card.png
+
 ## Cómo funciona
 
-- Interfaz propia de quéver: navegación inferior en móvil, pestañas superiores en escritorio, búsqueda y catálogo de películas y series.
+- Interfaz propia de quéver: navegación inferior en móvil, menú lateral en escritorio, búsqueda y catálogo de películas y series.
 
 - GET /api/v3/movie: películas con hasFile=true.
 - GET /api/v3/series: series con al menos un episodio registrado como descargado.
