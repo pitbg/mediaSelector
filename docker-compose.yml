@@ -1,0 +1,18 @@
+services:
+  mediaselector:
+    build: .
+    image: mediaselector:local
+    restart: unless-stopped
+    ports:
+      - "${MEDIA_PORT:-8080}:8080"
+    env_file: .env
+    environment:
+      PORT: 8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Si Sonarr y Radarr están en otra red Docker, añade aquí esa red.
+    # networks:
+    #   - media
+# networks:
+#   media:
+#     external: true
