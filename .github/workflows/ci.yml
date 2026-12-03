@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check public/app.js
+      - run: docker build -t mediaselector:test .
+      - run: |
+          docker run -d --name mediaselector -p 127.0.0.1:8080:8080 mediaselector:test
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/health
+          curl --fail http://127.0.0.1:8080/api/catalog
+          curl --fail http://127.0.0.1:8080/
+          docker rm -f mediaselector
