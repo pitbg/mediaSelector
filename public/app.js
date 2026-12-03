@@ -32,17 +32,19 @@ function showLibrary(){
 }
 async function load(force=false){
   if(busy)return;busy=true;refresh.disabled=true;search.disabled=true;updateNav();screen.setAttribute('aria-busy','true');
-  screen.replaceChildren(el('div','loading','Buscando en tu biblioteca…'));
+  screen.dataset.mode='loading';screen.replaceChildren(el('div','loading','Buscando en tu biblioteca…'));
   try{
     const r=await fetch('/api/catalog'+(force?'?refresh=1':''));if(!r.ok)throw Error();
     const data=await r.json();catalog=data.items;sources=data.sources;showLibrary();reset();
-  }catch{screen.replaceChildren();header('Sin conexión','No hemos podido cargar la biblioteca','Comprueba que mediaSelector está en marcha y vuelve a intentarlo.');actions(button('Reintentar',()=>load(true),'primary'));}
+  }catch{screen.replaceChildren();screen.dataset.mode='error';header('Sin conexión','No hemos podido cargar la biblioteca','Comprueba que quéver está en marcha y vuelve a intentarlo.');actions(button('Reintentar',()=>load(true),'primary'));}
   finally{busy=false;refresh.disabled=false;search.disabled=!catalog.length;updateNav();screen.setAttribute('aria-busy','false');}
 }
 function render(){
   updateNav();
   screen.replaceChildren();
+  screen.dataset.mode=view==='selector'?mode:'browse';
   if(!catalog.length){
+    screen.dataset.mode='empty';
     header('Tu biblioteca','No hay títulos disponibles','Configura Sonarr o Radarr, o comprueba que tienes contenido descargado. Solo mostramos contenido con archivos registrados.');
     actions(button('Volver a consultar',()=>load(true),'primary'));return;
   }
@@ -51,10 +53,11 @@ function render(){
     screen.append(el('div','selection','🍿'));
     header('Decisión tomada',selected.title,'¡A disfrutar! Busca este título en tu reproductor habitual.');
     if(selected.poster){const img=el('img','selection-poster');img.src=selected.poster;img.alt='';img.onerror=()=>img.remove();screen.append(img);}
-    actions(button('Elegir otra cosa',()=>{if(selected?.fromBrowse){setView(selected.type);selected=null;mode='quiz';}else{mode='results';render();}},'primary'),button('Empezar de nuevo',reset));return;
+    actions(button('Elegir otra cosa',()=>{if(selected?.fromBrowse){const type=selected.type;selected=null;mode='quiz';setView(type);}else{mode='results';render();}},'primary'),button('Empezar de nuevo',reset));return;
   }
   const pool=eligible(catalog,answers);
   if(!pool.length){
+    screen.dataset.mode='empty';
     header('Sin coincidencias','Hoy lo estamos poniendo difícil','No hay títulos que cumplan el formato y tiempo elegidos. Puedes cambiar la última respuesta.');
     actions(button('Cambiar respuesta',back,'primary'),button('Empezar de nuevo',reset));return;
   }
@@ -63,14 +66,14 @@ function render(){
     const progress=el('div','progress');progress.setAttribute('aria-label',history.length+' respuestas completadas');
     for(let i=0;i<6;i++)progress.append(el('span',i<=history.length?'done':''));
     screen.append(progress);
-    header('Tu sesión de hoy · '+(history.length+1),q.title,q.subtitle);
+    header('Tu plan de hoy · Pregunta '+(history.length+1),q.title,q.subtitle);
     const options=el('div','options');
     for(const o of q.options){const b=button('',()=>{answers[q.id]=o.value;history.push(q.id);render();},'option');b.append(el('span','emoji',o.icon),el('span','',o.label),el('span','arrow','›'));options.append(b);}
     screen.append(options);
     if(history.length)actions(button('← Atrás',back),button('Ver sugerencias ya',()=>{mode='results';render();}));
     return;
   }
-  mode='results';renderResults();
+  mode='results';screen.dataset.mode='results';renderResults();
 }
 function mediaCard(item,index,browsing=false){
   const card=el('article','media'+(!browsing&&index===0?' hero':''));

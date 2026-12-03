@@ -27,7 +27,7 @@ const server=http.createServer(async(req,res)=>{
     if (req.method!=='GET') return json(405,{error:'Método no permitido'});
     if (url.pathname==='/health') return json(200,{ok:true});
     if (user && !timingSafeEqual(hash(req.headers.authorization||''),expected)) {
-      res.setHeader('WWW-Authenticate','Basic realm="mediaSelector", charset="UTF-8"');
+      res.setHeader('WWW-Authenticate','Basic realm="quever", charset="UTF-8"');
       return json(401,{error:'Autenticación requerida'});
     }
     if (url.pathname==='/api/catalog') {
@@ -40,5 +40,5 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':file[1]});res.end(content);
   } catch { if(!res.headersSent) json(500,{error:'Error interno'});else res.end(); }
 });
-server.listen(port,'0.0.0.0',()=>console.log('mediaSelector escucha en puerto '+port));
+server.listen(port,'0.0.0.0',()=>console.log('quéver escucha en puerto '+port));
 for (const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>server.close(()=>process.exit(0)));

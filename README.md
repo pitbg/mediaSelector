@@ -1,6 +1,6 @@
-# mediaSelector
+# quéver
 
-¿Qué vemos hoy? Un selector **mobile first** para tu biblioteca de Sonarr y Radarr. Un cuestionario que se adapta al catálogo y termina con hasta tres recomendaciones. No utiliza servicios de IA, no necesita base de datos y nunca modifica Sonarr ni Radarr.
+Menos buscar, más ver. Un selector **mobile first** para tu biblioteca de Sonarr y Radarr. Un cuestionario que se adapta al catálogo y termina con hasta tres recomendaciones. No utiliza servicios de IA, no necesita base de datos y nunca modifica Sonarr ni Radarr.
 
 ## Arranque rápido
 
@@ -29,6 +29,8 @@
 Variables: RADARR_URL, RADARR_API_KEY, SONARR_URL, SONARR_API_KEY, MEDIA_PORT (17382), CACHE_SECONDS (300), APP_USER y APP_PASSWORD (ambas opcionales, activan HTTP Basic). No expongas el servicio directamente a Internet; usa un proxy con HTTPS y autenticación si necesitas acceso remoto.
 
 ## Cómo funciona
+
+- Interfaz propia de quéver: navegación inferior en móvil, pestañas superiores en escritorio, búsqueda y catálogo de películas y series.
 
 - GET /api/v3/movie: películas con hasFile=true.
 - GET /api/v3/series: series con al menos un episodio registrado como descargado.
