@@ -16,7 +16,7 @@
 
     docker compose up -d --build
 
-4. Abre http://localhost:8080 o http://IP-DE-TU-SERVIDOR:8080 desde el móvil conectado a la misma red.
+4. Abre http://localhost:17382 o http://IP-DE-TU-SERVIDOR:17382 desde el móvil conectado a la misma red.
 
 ### Conexión con los servicios
 
@@ -26,7 +26,7 @@
 - Si utilizas un URL Base, inclúyelo: http://servidor:7878/radarr.
 - Nunca publiques tu .env. Las API keys se envían únicamente desde el backend como X-Api-Key.
 
-Variables: RADARR_URL, RADARR_API_KEY, SONARR_URL, SONARR_API_KEY, MEDIA_PORT (8080), CACHE_SECONDS (300), APP_USER y APP_PASSWORD (ambas opcionales, activan HTTP Basic). No expongas el servicio directamente a Internet; usa un proxy con HTTPS y autenticación si necesitas acceso remoto.
+Variables: RADARR_URL, RADARR_API_KEY, SONARR_URL, SONARR_API_KEY, MEDIA_PORT (17382), CACHE_SECONDS (300), APP_USER y APP_PASSWORD (ambas opcionales, activan HTTP Basic). No expongas el servicio directamente a Internet; usa un proxy con HTTPS y autenticación si necesitas acceso remoto.
 
 ## Cómo funciona
 
