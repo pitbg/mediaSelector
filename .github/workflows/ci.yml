@@ -17,7 +17,11 @@ jobs:
       - run: docker build -t mediaselector:test .
       - run: |
           docker run -d --name mediaselector -p 127.0.0.1:8080:8080 mediaselector:test
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/health
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 --fail http://127.0.0.1:8080/health
           curl --fail http://127.0.0.1:8080/api/catalog
           curl --fail http://127.0.0.1:8080/
-          docker rm -f mediaselector
+      - name: Container logs and cleanup
+        if: always()
+        run: |
+          docker logs mediaselector || true
+          docker rm -f mediaselector || true
