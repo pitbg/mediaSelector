@@ -2,6 +2,7 @@ import {nextQuestion,rank,eligible,genreLabel} from './engine.js';
 const screen=document.querySelector('#screen'), library=document.querySelector('#library'), refresh=document.querySelector('#refresh');
 const search=document.querySelector('#search'), nav=document.querySelector('#navigation');
 let view='selector', query='', browseLimit=48;
+let plexEnabled=false;
 let catalog=[], sources=[], answers={}, history=[], excluded=[], seed=Date.now(), mode='quiz', selected=null, busy=false;
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const button=(text,action,cls='secondary')=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',action);return b;};
@@ -35,7 +36,7 @@ async function load(force=false){
   screen.dataset.mode='loading';screen.replaceChildren(el('div','loading','Buscando en tu biblioteca…'));
   try{
     const r=await fetch('/api/catalog'+(force?'?refresh=1':''));if(!r.ok)throw Error();
-    const data=await r.json();catalog=data.items;sources=data.sources;showLibrary();reset();
+    const data=await r.json();catalog=data.items;sources=data.sources;plexEnabled=data.plexEnabled===true;showLibrary();reset();
   }catch{screen.replaceChildren();screen.dataset.mode='error';header('Sin conexión','No hemos podido cargar la biblioteca','Comprueba que quéver está en marcha y vuelve a intentarlo.');actions(button('Reintentar',()=>load(true),'primary'));}
   finally{busy=false;refresh.disabled=false;search.disabled=!catalog.length;updateNav();screen.setAttribute('aria-busy','false');}
 }
@@ -51,9 +52,10 @@ function render(){
   if(view!=='selector'){renderBrowse();return;}
   if(mode==='chosen'&&selected){
     screen.append(el('div','selection','🍿'));
-    header('Decisión tomada',selected.title,'¡A disfrutar! Busca este título en tu reproductor habitual.');
+    header('Decisión tomada',selected.title,plexEnabled?'¡A disfrutar! Abre el título en Plex con tu cuenta o perfil.':'¡A disfrutar! Busca este título en tu reproductor habitual.');
     if(selected.poster){const img=el('img','selection-poster');img.src=selected.poster;img.alt='';img.onerror=()=>img.remove();screen.append(img);}
-    actions(button('Elegir otra cosa',()=>{if(selected?.fromBrowse){const type=selected.type;selected=null;mode='quiz';setView(type);}else{mode='results';render();}},'primary'),button('Empezar de nuevo',reset));return;
+    if(plexEnabled)screen.append(plexAction(selected));
+    actions(button('Elegir otra cosa',()=>{if(selected?.fromBrowse){const type=selected.type;selected=null;mode='quiz';setView(type);}else{mode='results';render();}},plexEnabled?'secondary':'primary'),button('Empezar de nuevo',reset));return;
   }
   const pool=eligible(catalog,answers);
   if(!pool.length){
@@ -74,6 +76,31 @@ function render(){
     return;
   }
   mode='results';screen.dataset.mode='results';renderResults();
+}
+function plexAction(item){
+  const area=el('div','plex-action');
+  area.setAttribute('aria-live','polite');
+  const message=el('p','plex-note','Buscando el título en Plex…');
+  area.append(message);
+  async function resolve(){
+    area.replaceChildren(message);message.textContent='Buscando el título en Plex…';
+    try{
+      const response=await fetch('/api/plex-link?id='+encodeURIComponent(item.id));
+      const data=await response.json();
+      if(data.state==='ok'&&typeof data.url==='string'&&data.url.startsWith('https://app.plex.tv/desktop/#!/server/')){
+        const link=el('a','primary plex-link','▶ Ver en Plex');
+        link.href=data.url;link.target='_blank';link.rel='noopener noreferrer';
+        area.replaceChildren(link,el('p','plex-note','Se abrirá Plex con tu cuenta o perfil activo.'));
+      }else if(data.state==='missing'){
+        message.textContent='No se ha encontrado una coincidencia única en Plex.';
+      }else{
+        message.textContent='No se ha podido conectar con Plex.';
+        area.append(button('Reintentar',resolve));
+      }
+    }catch{message.textContent='No se ha podido conectar con Plex.';area.append(button('Reintentar',resolve));}
+  }
+  resolve();
+  return area;
 }
 function mediaCard(item,index,browsing=false){
   const card=el('article','media'+(!browsing&&index===0?' hero':''));

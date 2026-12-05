@@ -28,6 +28,18 @@ Menos buscar, más ver. Un selector **mobile first** para tu biblioteca de Sonar
 
 Variables: RADARR_URL, RADARR_API_KEY, SONARR_URL, SONARR_API_KEY, MEDIA_PORT (17382), CACHE_SECONDS (300), APP_USER y APP_PASSWORD (ambas opcionales, activan HTTP Basic). No expongas el servicio directamente a Internet; usa un proxy con HTTPS y autenticación si necesitas acceso remoto.
 
+## Abrir en Plex (opcional)
+
+Añade al .env:
+
+    PLEX_URL=http://192.168.1.100:32400
+    PLEX_TOKEN=TU_TOKEN
+    PLEX_CACHE_SECONDS=600
+
+Usa la URL de tu Plex Media Server accesible desde Docker y un token con acceso a las bibliotecas de películas y series. Para obtenerlo sigue https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/ . No publiques ese token ni lo compartas con invitados.
+
+Tras seleccionar un título aparece Ver en Plex si existe una coincidencia única por TMDB/TVDB/IMDb. El backend usa peticiones GET y mantiene un índice de identificadores en memoria durante diez minutos. No utiliza los estados de visionado ni los perfiles, no realiza acciones de reproducción ni modifica Plex. El enlace abre app.plex.tv en otra pestaña sin incluir el token. Cada usuario debe iniciar sesión con su propia cuenta o perfil y tener permiso para ese título. El acceso remoto y la reproducción siguen dependiendo de Plex. Si la integración no está configurada, quéver funciona igual que antes. Una coincidencia ausente o duplicada no genera un enlace incorrecto.
+
 ## Compartir por WhatsApp y redes sociales
 
 Configura PUBLIC_URL en .env con el origen público real, por ejemplo https://quever.example.com (sin rutas). Si no lo configuras, se utiliza el host y protocolo de la petición directa; detrás de un proxy HTTPS debes configurarlo explícitamente.

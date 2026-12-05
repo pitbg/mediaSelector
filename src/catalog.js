@@ -24,6 +24,7 @@ export function normalize(raw, type) {
   return {
     id: type + ':' + raw.id, type, title: raw.title,
     year: number(raw.year), runtime: number(raw.runtime),
+    tmdbId: number(raw.tmdbId), tvdbId: number(raw.tvdbId), imdbId: /^tt\d+$/.test(raw.imdbId||'') ? raw.imdbId : null,
     genres: Array.isArray(raw.genres) ? raw.genres.filter(g=>typeof g==='string') : [],
     overview: typeof raw.overview === 'string' ? raw.overview : '',
     rating: normalizeRating(raw.ratings), poster,

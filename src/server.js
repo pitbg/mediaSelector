@@ -2,6 +2,8 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {timingSafeEqual, createHash} from 'node:crypto';
 import {createCatalog} from './catalog.js';
+import {createPlex} from './plex.js';
+const plex=createPlex();
 import {publicOrigin,socialTags} from './social.js';
 const configuredOrigin=publicOrigin(process.env.PUBLIC_URL);
 if(process.env.PUBLIC_URL&&!configuredOrigin) throw Error('PUBLIC_URL debe ser una URL HTTP(S) sin ruta, credenciales ni parámetros');
@@ -39,7 +41,16 @@ const server=http.createServer(async(req,res)=>{
     }
     if (url.pathname==='/api/catalog') {
       const data=await getCatalog(url.searchParams.get('refresh')==='1');
-      return json(200,data);
+      return json(200,{...data,plexEnabled:plex.enabled});
+    }
+    if(url.pathname==='/api/plex-link'){
+      if(!plex.enabled)return json(200,{state:'disabled'});
+      const id=url.searchParams.get('id');
+      if(!/^(movie|series):\d+$/.test(id||''))return json(400,{error:'ID inválido'});
+      const {items}=await getCatalog();
+      const item=items.find(i=>i.id===id);
+      if(!item)return json(404,{state:'missing'});
+      return json(200,await plex.resolve(item));
     }
     const file=files.get(url.pathname);
     if (!file) return json(404,{error:'No encontrado'});
