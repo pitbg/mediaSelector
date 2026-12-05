@@ -123,3 +123,6 @@ footer { color: var(--muted); font-size: 12px; padding: 20px; text-align: center
 .plex-action { margin-top: 20px; max-width: 360px; }
 .plex-link { display: flex; align-items: center; justify-content: center; text-decoration: none; min-height: 48px; }
 .plex-note { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 8px 0; }
+
+.plex-web-fallback { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 6px; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.plex-web-fallback:hover { color: var(--fg); }

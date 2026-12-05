@@ -45,6 +45,11 @@ export function plexLink(serverId,ratingKey){
   if(!safeId(serverId)||!numeric(ratingKey))return null;
   return 'https://app.plex.tv/desktop/#!/server/'+encodeURIComponent(serverId)+'/details?key='+encodeURIComponent('/library/metadata/'+ratingKey);
 }
+export function plexAppLink(serverId,ratingKey,type){
+  if(!safeId(serverId)||!numeric(ratingKey)||!['movie','series'].includes(type))return null;
+  const prefix=type==='series'?'unmatched/tv/':'unmatched/';
+  return 'plex://libraries/'+encodeURIComponent(serverId)+'/'+prefix+encodeURIComponent('/library/metadata/'+ratingKey);
+}
 export function createPlex(env=process.env,fetcher=fetch){
   const base=baseUrl(env.PLEX_URL),token=env.PLEX_TOKEN;
   const enabled=Boolean(base&&token);
@@ -100,7 +105,7 @@ export function createPlex(env=process.env,fetcher=fetch){
     try{
       const data=await getIndex();
       const key=matchPlex(item,data.index);
-      return key?{state:'ok',url:plexLink(data.serverId,key)}:{state:'missing'};
+      return key?{state:'ok',url:plexLink(data.serverId,key),appUrl:plexAppLink(data.serverId,key,item.type)}:{state:'missing'};
     }catch{return {state:'unavailable'};}
   }};
 }

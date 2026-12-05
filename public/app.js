@@ -77,6 +77,18 @@ function render(){
   }
   mode='results';screen.dataset.mode='results';renderResults();
 }
+function mobilePlexHref(appUrl,webUrl){
+  if(typeof appUrl!=='string'||!/^plex:\/\/libraries\/[a-zA-Z0-9_-]+\/unmatched\/(?:tv\/)?%2Flibrary%2Fmetadata%2F\d+$/.test(appUrl))return null;
+  const ua=navigator.userAgent||'';
+  const android=/Android/i.test(ua);
+  const apple=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!android&&!apple)return null;
+  // Android Chromium supports explicit package targeting and a browser fallback.
+  if(android&&/Chrome\//i.test(ua)&&!/\bwv\b/i.test(ua)){
+    return 'intent://'+appUrl.slice('plex://'.length)+'#Intent;scheme=plex;package=com.plexapp.android;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
+  }
+  return appUrl;
+}
 function plexAction(item){
   const area=el('div','plex-action');
   area.setAttribute('aria-live','polite');
@@ -89,8 +101,17 @@ function plexAction(item){
       const data=await response.json();
       if(data.state==='ok'&&typeof data.url==='string'&&data.url.startsWith('https://app.plex.tv/desktop/#!/server/')){
         const link=el('a','primary plex-link','▶ Ver en Plex');
-        link.href=data.url;link.target='_blank';link.rel='noopener noreferrer';
-        area.replaceChildren(link,el('p','plex-note','Se abrirá Plex con tu cuenta o perfil activo.'));
+        const mobileHref=mobilePlexHref(data.appUrl,data.url);
+        link.href=mobileHref||data.url;
+        link.rel='noopener noreferrer';
+        if(!mobileHref)link.target='_blank';
+        if(mobileHref){
+          const fallback=el('a','plex-web-fallback','Abrir en Plex Web');
+          fallback.href=data.url;fallback.target='_blank';fallback.rel='noopener noreferrer';
+          area.replaceChildren(link,fallback,el('p','plex-note','Se intentará abrir la app con tu perfil activo. Si no se abre, usa Plex Web.'));
+        }else{
+          area.replaceChildren(link,el('p','plex-note','Se abrirá Plex con tu cuenta o perfil activo.'));
+        }
       }else if(data.state==='missing'){
         message.textContent='No se ha encontrado una coincidencia única en Plex.';
       }else{
