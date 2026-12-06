@@ -1,0 +1,47 @@
+name: Build quéver TV APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-tv/**'
+      - '.github/workflows/android-tv.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build signed APK
+        env:
+          TV_KEYSTORE_B64: ${{ secrets.TV_KEYSTORE_B64 }}
+          TV_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
+          TV_KEY_PASSWORD: ${{ secrets.TV_KEY_PASSWORD }}
+          TV_STORE_PASSWORD: ${{ secrets.TV_STORE_PASSWORD }}
+        run: |
+          if [ -n "$TV_KEYSTORE_B64" ]; then
+            export TV_KEYSTORE="$RUNNER_TEMP/quever-tv.jks"
+            printf '%s' "$TV_KEYSTORE_B64" | base64 -d > "$TV_KEYSTORE"
+          fi
+          bash android-tv/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quever-tv
+          path: android-tv/build/quever-tv.apk
+          if-no-files-found: error
+      - name: Publish APK prerelease
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="tv-v0.1.0-$GITHUB_RUN_NUMBER"
+          gh release create "$TAG" android-tv/build/quever-tv.apk --target "$GITHUB_SHA" \
+            --title "quéver TV 0.1.0 (build $GITHUB_RUN_NUMBER)" --prerelease \
+            --notes "APK para Google TV / Android TV. Actualiza también el servidor quéver. Compilación experimental; la firma de pruebas cambia entre compilaciones si no se configura una clave persistente."

@@ -3,3 +3,7 @@ node_modules/
 coverage/
 *.log
 public/share-card.png
+
+android-tv/build/
+*.jks
+*.keystore

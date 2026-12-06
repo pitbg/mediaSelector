@@ -80,6 +80,7 @@ function render(){
 function mobilePlexHref(appUrl,webUrl){
   if(typeof appUrl!=='string'||!/^plex:\/\/libraries\/[a-zA-Z0-9_-]+\/unmatched\/(?:tv\/)?%2Flibrary%2Fmetadata%2F\d+$/.test(appUrl))return null;
   const ua=navigator.userAgent||'';
+  if(/QueverTV\//i.test(ua))return appUrl;
   const android=/Android/i.test(ua);
   const apple=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(!android&&!apple)return null;

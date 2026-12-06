@@ -1,0 +1,50 @@
+/* Only active in the Android TV application. */
+html.quever-tv { font-size: 18px; scroll-padding: 105px 48px 45px; }
+.quever-tv body { min-width: 0; }
+.quever-tv .top { position: sticky; top: 0; z-index: 20; padding: 14px 36px; gap: 24px; min-height: 76px; flex-wrap: nowrap; }
+.quever-tv .brand { font-size: 34px; }
+.quever-tv .search-wrap { order: 0; width: min(440px, 48vw); margin-left: 22px; }
+.quever-tv .search-wrap input { font-size: 17px; }
+.quever-tv .iconbutton { margin-left: auto; width: 48px; height: 48px; }
+.quever-tv .layout { max-width: none; display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100dvh - 76px); }
+.quever-tv .sidebar { position: sticky; top: 76px; align-self: start; height: calc(100dvh - 76px); background: #1b1c1e; padding: 24px 12px; border: 0; border-right: 1px solid #303136; }
+.quever-tv .sidebar nav { display: grid; gap: 12px; max-width: none; margin: 0; }
+.quever-tv .nav-item { flex-direction: row; justify-content: flex-start; font-size: 18px; padding: 14px; min-height: 56px; gap: 12px; }
+.quever-tv .workspace { padding-bottom: 0; min-height: calc(100dvh - 76px); }
+.quever-tv main { padding: 20px 38px 42px; }
+.quever-tv .library { justify-content: flex-start; margin-bottom: 24px; }
+.quever-tv .chip { font-size: 15px; }
+.quever-tv #screen[data-mode="quiz"] { max-width: 940px; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: #252629; }
+.quever-tv #screen[data-mode="chosen"] { max-width: 850px; }
+.quever-tv .options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.quever-tv .option { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 70px; padding: 14px 42px 14px 16px; font-size: 19px; gap: 14px; }
+.quever-tv .arrow { top: 50%; transform: translateY(-50%); }
+.quever-tv .emoji { flex-shrink: 0; }
+.quever-tv .eyebrow { font-size: 13px; }
+.quever-tv h1 { font-size: clamp(30px, 4vw, 46px); }
+.quever-tv h2 { font-size: 20px; }
+.quever-tv .sub { font-size: 17px; }
+.quever-tv .grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.quever-tv .grid:not(.browse-grid) { max-width: 1150px; }
+.quever-tv .media { display: block; padding: 13px; }
+.quever-tv .poster { max-height: 390px; }
+.quever-tv .poster img { object-fit: contain; }
+.quever-tv .meta,.quever-tv .genres,.quever-tv .why,.quever-tv .overview { font-size: 15px; }
+.quever-tv .primary,.quever-tv .secondary,.quever-tv .body .primary,.quever-tv .body .secondary { min-height: 50px; font-size: 17px; }
+.quever-tv .browse-grid { grid-template-columns: repeat(auto-fill,minmax(155px,1fr)); }
+.quever-tv .browse-grid .media { padding: 0; }
+.quever-tv .browse-grid h2 { font-size: 17px; }
+.quever-tv .plex-web-fallback { font-size: 16px; }
+.quever-tv .selection-poster { max-width: 185px; }
+.quever-tv .plex-note { font-size: 16px; }
+.quever-tv button:focus,.quever-tv a:focus,.quever-tv input:focus,.quever-tv summary:focus { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px #e7b46b; }
+.quever-tv .option:focus { transform: none; border-color: var(--accent); background: #3a332a; }
+.quever-tv footer { font-size: 13px; }
+@media(max-width: 880px) {
+  .quever-tv .layout { grid-template-columns: 155px minmax(0,1fr); }
+  .quever-tv .nav-item { font-size: 15px; padding: 10px 6px; gap: 6px; }
+  .quever-tv main { padding: 18px 22px 30px; }
+  .quever-tv .top { padding: 10px 22px; }
+  .quever-tv .option { font-size: 16px; }
+  .quever-tv .grid:not(.browse-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

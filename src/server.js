@@ -16,6 +16,8 @@ const expected=hash('Basic '+Buffer.from(user+':'+password).toString('base64'));
 const files=new Map([
   ['/',['index.html','text/html; charset=utf-8']],
   ['/style.css',['style.css','text/css; charset=utf-8']],
+  ['/tv.css',['tv.css','text/css; charset=utf-8']],
+  ['/tv.js',['tv.js','text/javascript; charset=utf-8']],
   ['/app.js',['app.js','text/javascript; charset=utf-8']],
   ['/engine.js',['engine.js','text/javascript; charset=utf-8']],
   ['/icon.svg',['icon.svg','image/svg+xml']],

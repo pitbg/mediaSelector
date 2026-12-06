@@ -81,3 +81,9 @@ Referencias: https://radarr.video/docs/api/ y https://sonarr.tv/docs/api/
 
     git pull
     docker compose up -d --build
+
+## quéver para Google TV / Android TV
+
+APK en [GitHub Releases](https://github.com/pitbg/mediaSelector/releases) y en el workflow [Build quéver TV APK](https://github.com/pitbg/mediaSelector/actions/workflows/android-tv.yml). Instala `quever-tv.apk` manualmente (Android 6/API 23 o superior) y actualiza también el servidor web con `git pull` y `docker compose up -d --build` para habilitar el modo TV. La primera vez introduce la URL raíz accesible desde la TV, por ejemplo `http://192.168.1.100:17382` o tu dominio HTTPS. El mando permite navegar con flechas y aceptar; Atrás/Menú abre el menú de recarga, servidor y salida. La app utiliza un WebView con modo TV específico y no replica el catálogo ni guarda tokens de Plex. El botón Ver en Plex intenta abrir la ficha mediante la app instalada; si la versión de Plex TV no admite ese esquema, puede abrir Plex para buscar el título. No reproduce automáticamente ni cambia de perfil. Usa HTTPS para credenciales y acceso remoto; HTTP se admite para redes locales de confianza. No se ignoran errores de certificados.
+
+Para compilar localmente: instala JDK 21, Android SDK Platform 35 y Build Tools 35.0.0, define ANDROID_HOME y ejecuta `bash android-tv/build.sh`. Genera `android-tv/build/quever-tv.apk`. Por defecto se firma con una clave de pruebas nueva por build; para actualizar sobre una versión previa sin desinstalar, configura una clave persistente y los secretos GitHub `TV_KEYSTORE_B64`, `TV_KEY_ALIAS`, `TV_KEY_PASSWORD`, `TV_STORE_PASSWORD`. No publiques el almacén de claves. La app todavía no está publicada en Google Play.
