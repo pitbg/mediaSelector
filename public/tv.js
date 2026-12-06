@@ -7,7 +7,7 @@
   const focus=e=>{if(!e)return; e.focus({preventScroll:true}); e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});};
   function preferred(){
     const screen=document.querySelector('#screen');
-    return screen?.querySelector('.plex-link,.option,.media button,.actions button')||document.querySelector('.nav-item.active')||targets()[0];
+    return Array.from(screen?.querySelectorAll('.plex-link,.option,.media button,.actions button')||[]).find(visible)||targets().find(e=>e.id==='refresh')||targets()[0];
   }
   function recover(){
     if(!visible(document.activeElement)||document.activeElement===document.body||!document.activeElement.matches(selector)){
