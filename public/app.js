@@ -60,7 +60,10 @@ function render(){
     if(tvMode){
       const layout=el('div','tv-chosen'), body=el('div','tv-chosen-body');
       const poster=screen.querySelector('.selection-poster');
-      if(poster)layout.append(poster);else layout.classList.add('no-poster');
+      if(poster){
+        poster.onerror=()=>{poster.remove();layout.classList.add('no-poster');};
+        layout.append(poster);
+      }else layout.classList.add('no-poster');
       for(const child of [...screen.children]){
         if(!child.classList.contains('selection'))body.append(child);
       }
