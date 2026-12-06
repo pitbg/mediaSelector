@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        getWindow().getDecorView().setSystemUiVisibility(5894);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         origin=getPreferences(MODE_PRIVATE).getString("server","");
         if (normalize(origin)==null) settings(false); else open(origin);
     }
@@ -188,27 +188,23 @@ public class MainActivity extends Activity {
         AlertDialog d=new AlertDialog.Builder(this).setTitle("Sin conexión").setMessage(message)
             .setPositiveButton("Reintentar",(a,b)->{failed=false;web.loadUrl(origin+"/");})
             .setNeutralButton("Cambiar servidor",null).setNegativeButton("Cerrar",null).create();
-        d.setOnDismissListener(a->dialogOpen=false);
-        d.setOnShowListener(a->d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{d.dismiss();settings(true);}));
+        final boolean[] change={false};
+        d.setOnDismissListener(a->{dialogOpen=false;if(change[0])settings(true);});
+        d.setOnShowListener(a->d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{change[0]=true;d.dismiss();}));
         d.show();
     }
     private void menu(){
         if(dialogOpen)return;
         dialogOpen=true;
+        final int[] choice={0};
         AlertDialog d=new AlertDialog.Builder(this).setTitle("quéver")
-            .setItems(new String[]{"Continuar","Recargar","Cambiar servidor","Salir"},(a,n)->{
-                if(n==1&&web!=null){failed=false;web.loadUrl(origin+"/");}
-                if(n==2){dialogOpen=false;settings(true);}
-                if(n==3)finish();
-            }).create();
-        d.setOnDismissListener(a->{if(!d.isShowing())dialogOpen=false;});
-        // Dismiss before opening the next dialog, avoiding overlapping modal windows.
-        d.setOnShowListener(a->d.getListView().setOnItemClickListener((parent,view,pos,id)->{
-            d.dismiss();
-            if(pos==1&&web!=null){failed=false;web.loadUrl(origin+"/");}
-            else if(pos==2)settings(true);
-            else if(pos==3)finish();
-        }));
+            .setItems(new String[]{"Continuar","Recargar","Cambiar servidor","Salir"},(a,n)->choice[0]=n).create();
+        d.setOnDismissListener(a->{
+            dialogOpen=false;
+            if(choice[0]==1&&web!=null){failed=false;web.loadUrl(origin+"/");}
+            else if(choice[0]==2)settings(true);
+            else if(choice[0]==3)finish();
+        });
         d.show();
     }
     @Override public void onBackPressed(){menu();}
