@@ -1,4 +1,5 @@
 import {nextQuestion,rank,eligible,genreLabel} from './engine.js';
+const tvMode=/QueverTV\//i.test(navigator.userAgent);
 const screen=document.querySelector('#screen'), library=document.querySelector('#library'), refresh=document.querySelector('#refresh');
 const search=document.querySelector('#search'), nav=document.querySelector('#navigation');
 let view='selector', query='', browseLimit=48;
@@ -55,7 +56,17 @@ function render(){
     header('Decisión tomada',selected.title,plexEnabled?'¡A disfrutar! Abre el título en Plex con tu cuenta o perfil.':'¡A disfrutar! Busca este título en tu reproductor habitual.');
     if(selected.poster){const img=el('img','selection-poster');img.src=selected.poster;img.alt='';img.onerror=()=>img.remove();screen.append(img);}
     if(plexEnabled)screen.append(plexAction(selected));
-    actions(button('Elegir otra cosa',()=>{if(selected?.fromBrowse){const type=selected.type;selected=null;mode='quiz';setView(type);}else{mode='results';render();}},plexEnabled?'secondary':'primary'),button('Empezar de nuevo',reset));return;
+    actions(button('Elegir otra cosa',()=>{if(selected?.fromBrowse){const type=selected.type;selected=null;mode='quiz';setView(type);}else{mode='results';render();}},plexEnabled?'secondary':'primary'),button('Empezar de nuevo',reset));
+    if(tvMode){
+      const layout=el('div','tv-chosen'), body=el('div','tv-chosen-body');
+      const poster=screen.querySelector('.selection-poster');
+      if(poster)layout.append(poster);else layout.classList.add('no-poster');
+      for(const child of [...screen.children]){
+        if(!child.classList.contains('selection'))body.append(child);
+      }
+      layout.append(body);screen.replaceChildren(layout);
+    }
+    return;
   }
   const pool=eligible(catalog,answers);
   if(!pool.length){
@@ -132,9 +143,20 @@ function mediaCard(item,index,browsing=false){
   const body=el('div','body');body.append(el('h2','',item.title));
   const meta=[item.type==='movie'?'Película':'Serie',item.year,item.runtime?item.runtime+' min'+(item.type==='series'?'/ep.':''):null,item.rating?'★ '+item.rating+'/10':null,item.episodes?item.episodes+' ep. disponibles':null].filter(Boolean);
   body.append(el('div','meta',meta.join(' · ')));
-  if(item.genres.length)body.append(el('div','genres',item.genres.map(genreLabel).join(' · ')));
-  if(!browsing)body.append(el('p','why',item.reasons?.length?item.reasons.join(' · '):'Una alternativa de tu biblioteca que cumple los filtros.'));
-  if(item.overview){const detail=el('details','overview');detail.append(el('summary','','Sinopsis'),el('p','',item.overview));body.append(detail);}
+  const genres=item.genres.length?el('div','genres',item.genres.map(genreLabel).join(' · ')):null;
+  const why=!browsing?el('p','why',item.reasons?.length?item.reasons.join(' · '):'Una alternativa de tu biblioteca que cumple los filtros.'):null;
+  if(tvMode&&!browsing){
+    const detail=el('details','overview');
+    detail.append(el('summary','',item.overview?'Sinopsis y detalles':'Detalles'));
+    if(item.overview)detail.append(el('p','',item.overview));
+    if(genres)detail.append(genres);
+    if(why)detail.append(why);
+    body.append(detail);
+  }else{
+    if(genres)body.append(genres);
+    if(why)body.append(why);
+    if(item.overview){const detail=el('details','overview');detail.append(el('summary','','Sinopsis'),el('p','',item.overview));body.append(detail);}
+  }
   body.append(button('¡Me quedo con esta!',()=>{selected={...item,fromBrowse:browsing};view='selector';query='';search.value='';mode='chosen';render();},!browsing&&index===0?'primary':'secondary'));
   card.append(poster,body);return card;
 }
